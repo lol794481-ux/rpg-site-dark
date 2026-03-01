@@ -1,105 +1,144 @@
 gsap.registerPlugin(ScrollTrigger);
 
 // ─────────────────────────────────────────
-// GLASS LAYER — blur increases as you scroll past hero
+// FLOATING PARTICLES — tech atmosphere
 // ─────────────────────────────────────────
-const glassLayer = document.querySelector('.glass-layer');
+const particlesContainer = document.getElementById('particles');
+const PARTICLE_COUNT = 40;
 
-ScrollTrigger.create({
-    trigger: '.services',
-    start: 'top bottom',
-    end: 'top top',
-    scrub: true,
-    onUpdate: (self) => {
-        const blur = self.progress * 12; // subtle blur, max 12px
-        const opacity = 0.05 + self.progress * 0.25; // 0.05 → 0.30
-        glassLayer.style.backdropFilter = `blur(${blur}px)`;
-        glassLayer.style.webkitBackdropFilter = `blur(${blur}px)`;
-        glassLayer.style.background = `rgba(250, 248, 244, ${opacity})`;
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.width = (Math.random() * 2 + 1) + 'px';
+    p.style.height = p.style.width;
+    if (Math.random() > 0.7) {
+        p.style.background = '#c6a87c';
+        p.style.boxShadow = '0 0 4px #c6a87c';
     }
-});
+    particlesContainer.appendChild(p);
 
-// ─────────────────────────────────────────
-// PARALLAX — Miami BG moves on scroll
-// ─────────────────────────────────────────
-const bgImg = document.querySelector('.miami-bg-img');
-
-gsap.to(bgImg, {
-    yPercent: -15,
-    ease: 'none',
-    scrollTrigger: {
-        trigger: 'body',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.8
-    }
-});
-
-// Mouse parallax on hero
-document.addEventListener('mousemove', (e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 15;
-    const y = (e.clientY / window.innerHeight - 0.5) * 15;
-    gsap.to(bgImg, {
-        x: -x,
-        y: -y,
-        duration: 1.2,
-        ease: 'power2.out',
-        overwrite: 'auto'
+    // Animate each particle
+    gsap.to(p, {
+        opacity: Math.random() * 0.5 + 0.1,
+        duration: Math.random() * 2 + 1,
+        delay: Math.random() * 3,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
     });
-});
+
+    gsap.to(p, {
+        y: (Math.random() - 0.5) * 200,
+        x: (Math.random() - 0.5) * 100,
+        duration: Math.random() * 20 + 15,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+    });
+}
 
 // ─────────────────────────────────────────
-// HERO ENTRANCE ANIMATION
+// HERO ENTRANCE
 // ─────────────────────────────────────────
 window.addEventListener('load', () => {
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
-    gsap.set(['.ht-1', '.ht-2', '.ht-3'], { yPercent: 110, opacity: 0 });
-    gsap.set('.nav', { y: -30, opacity: 0 });
-    gsap.set('.hero-tag', { y: 20, opacity: 0 });
-    gsap.set('.hero-sub', { y: 20, opacity: 0 });
-    gsap.set('.hero-scroll', { opacity: 0 });
-
-    // Scale in the background
-    gsap.fromTo(bgImg, { scale: 1.2 }, { scale: 1, duration: 3, ease: 'power2.out' });
+    gsap.set(['.ht-1', '.ht-2', '.ht-3'], { yPercent: 120, opacity: 0 });
+    gsap.set('.nav', { y: -40, opacity: 0 });
+    gsap.set('.hero-label', { x: -40, opacity: 0 });
+    gsap.set('.hero-bottom', { y: 30, opacity: 0 });
+    gsap.set('.palm-left', { x: -100, opacity: 0 });
+    gsap.set('.palm-right', { x: 100, opacity: 0 });
 
     tl
-        // Title lines stagger in
-        .to('.ht-1', { yPercent: 0, opacity: 1, duration: 1.4 }, 0.3)
-        .to('.ht-2', { yPercent: 0, opacity: 1, duration: 1.4 }, 0.5)
+        .to('.ht-1', { yPercent: 0, opacity: 1, duration: 1.4 }, 0.2)
+        .to('.ht-2', { yPercent: 0, opacity: 1, duration: 1.6 }, 0.4)
         .to('.ht-3', { yPercent: 0, opacity: 1, duration: 1.4 }, 0.7)
-        // Tag line
-        .to('.hero-tag', { y: 0, opacity: 1, duration: 1 }, 0.9)
-        // Sub line with location
-        .to('.hero-sub', { y: 0, opacity: 1, duration: 1 }, 1.1)
-        // Nav
+        .to('.hero-label', { x: 0, opacity: 1, duration: 1 }, 0.5)
         .to('.nav', { y: 0, opacity: 1, duration: 1 }, 0.6)
-        // Scroll
-        .to('.hero-scroll', { opacity: 1, duration: 1 }, 1.8);
+        .to('.hero-bottom', { y: 0, opacity: 1, duration: 1 }, 1.0)
+        .to('.palm-left', { x: 0, opacity: 1, duration: 2 }, 0.3)
+        .to('.palm-right', { x: 0, opacity: 1, duration: 2 }, 0.5);
 });
 
 // ─────────────────────────────────────────
-// SERVICES SECTION — scroll reveals
+// SERVICES SCROLL ANIMATIONS
 // ─────────────────────────────────────────
-gsap.from('.services-header', {
-    scrollTrigger: {
-        trigger: '.services',
-        start: 'top 75%',
-    },
-    y: 50,
-    opacity: 0,
-    duration: 1.2,
-    ease: 'power3.out'
+gsap.from('.services .section-label', {
+    scrollTrigger: { trigger: '.services', start: 'top 80%' },
+    x: -40, opacity: 0, duration: 1, ease: 'power3.out'
+});
+
+gsap.from('.services-heading', {
+    scrollTrigger: { trigger: '.services-heading', start: 'top 85%' },
+    y: 50, opacity: 0, duration: 1.2, ease: 'power3.out'
 });
 
 gsap.from('.s-card', {
-    scrollTrigger: {
-        trigger: '.services-grid',
-        start: 'top 80%',
-    },
-    y: 40,
-    opacity: 0,
-    duration: 0.8,
-    stagger: 0.12,
-    ease: 'power3.out'
+    scrollTrigger: { trigger: '.services-grid', start: 'top 80%' },
+    y: 60, opacity: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out'
+});
+
+// ─────────────────────────────────────────
+// MANIFESTO SCROLL ANIMATIONS
+// ─────────────────────────────────────────
+gsap.from('.manifesto .section-label', {
+    scrollTrigger: { trigger: '.manifesto', start: 'top 80%' },
+    x: -40, opacity: 0, duration: 1, ease: 'power3.out'
+});
+
+gsap.from('.manifesto-quote', {
+    scrollTrigger: { trigger: '.manifesto-quote', start: 'top 80%' },
+    y: 60, opacity: 0, duration: 1.4, ease: 'power3.out'
+});
+
+gsap.from('.manifesto-sub', {
+    scrollTrigger: { trigger: '.manifesto-sub', start: 'top 90%' },
+    y: 30, opacity: 0, duration: 1, ease: 'power3.out'
+});
+
+// ─────────────────────────────────────────
+// STAT COUNTER ANIMATION
+// ─────────────────────────────────────────
+const statNums = document.querySelectorAll('.stat-num');
+
+statNums.forEach(el => {
+    const target = parseInt(el.getAttribute('data-target'));
+    if (isNaN(target)) return;
+
+    ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+            gsap.to({ val: 0 }, {
+                val: target,
+                duration: 2,
+                ease: 'power2.out',
+                onUpdate: function () {
+                    el.textContent = Math.floor(this.targets()[0].val);
+                }
+            });
+        }
+    });
+});
+
+gsap.from('.stat', {
+    scrollTrigger: { trigger: '.manifesto-stats', start: 'top 85%' },
+    y: 40, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out'
+});
+
+// ─────────────────────────────────────────
+// PALM PARALLAX ON SCROLL
+// ─────────────────────────────────────────
+gsap.to('.palm-left', {
+    y: -150, ease: 'none',
+    scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1 }
+});
+
+gsap.to('.palm-right', {
+    y: -200, ease: 'none',
+    scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1 }
 });
